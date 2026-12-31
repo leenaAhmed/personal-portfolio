@@ -158,10 +158,14 @@ float jelly(vec3 p) {
   return smoothUnion(d, droplet, .42) * .82;
 }
 
+// A loop, not four separate calls: graphics cards then prepare this shader much faster.
 vec3 surfaceNormal(vec3 p) {
-  vec2 e = vec2(.004, -.004);
-  return normalize(e.xyy * jelly(p + e.xyy) + e.yyx * jelly(p + e.yyx) +
-                   e.yxy * jelly(p + e.yxy) + e.xxx * jelly(p + e.xxx));
+  vec3 n = vec3(0.);
+  for (int i = min(uShapeFrom, 0); i < 4; i++) {
+    vec3 e = .5773 * (2. * vec3(((i + 3) >> 1) & 1, (i >> 1) & 1, i & 1) - 1.);
+    n += e * jelly(p + .004 * e);
+  }
+  return normalize(n);
 }
 
 // ---------- what is behind the jelly ----------

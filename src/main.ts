@@ -6,10 +6,10 @@ import './styles/chapter.css';
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { createJellyRenderer } from './jelly/renderer';
-import { animateChapters, playOpening } from './motion/chapterEntrances';
+import { loadJellyRenderer } from './jelly/renderer';
+import { animateChapters, dotCueSeconds, playOpening } from './motion/chapterEntrances';
 import { createHeader } from './motion/header';
-import { createJellyActor } from './motion/jellyActor';
+import { createJellyActor, type JellyActor } from './motion/jellyActor';
 import { squashLettersOnHover } from './motion/letters';
 import { trackPointer } from './motion/pointer';
 import { prefersCalm } from './motion/preferences';
@@ -21,8 +21,8 @@ import { chapters } from './story/chapters';
 
 const views = renderPage(chapters);
 const updateHeader = createHeader(views);
-const renderer = createJellyRenderer(document.querySelector<HTMLCanvasElement>('#jelly-canvas')!);
-const jelly = renderer && createJellyActor(renderer, views);
+const canvas = document.querySelector<HTMLCanvasElement>('#jelly-canvas')!;
+let jelly: JellyActor | null = null;
 
 function layout() {
   measurePage(views);
@@ -52,22 +52,33 @@ function relayoutOnResize() {
   });
 }
 
+/** The page works before the jelly is ready. It joins as soon as it can. */
+async function bringInJelly() {
+  const letTheNameLand = new Promise((done) => gsap.delayedCall(dotCueSeconds, done));
+  const [renderer] = await Promise.all([loadJellyRenderer(canvas), letTheNameLand]);
+  if (!renderer) return;
+  jelly = createJellyActor(renderer, views);
+  jelly.repaint();
+  if (!prefersCalm) jelly.appear();
+}
+
 async function start() {
   // Words are measured and painted, so their font has to be ready first.
   await Promise.allSettled([
     document.fonts.load('100px Chango', 'LÉı'),
     document.fonts.load('18px "Figtree Variable"'),
   ]);
-  if (jelly && !prefersCalm) setUpToys(views, jelly);
+  if (!prefersCalm) setUpToys(views, () => jelly);
   layout();
   relayoutOnResize();
   gsap.ticker.add(onFrame);
+  bringInJelly();
   if (prefersCalm) return;
 
   trackPointer();
   squashLettersOnHover(views);
   animateChapters(views);
-  playOpening(views[0], jelly?.body ?? {});
+  playOpening(views[0]);
 }
 
 start();

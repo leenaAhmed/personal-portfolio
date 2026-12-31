@@ -1,8 +1,11 @@
 import type { ChapterView } from '../page/renderPage';
 import type { JellyActor } from './jellyActor';
 
-/** Lets visitors play: with the chapter's button, or by clicking the jelly itself. */
-export function setUpToys(views: ChapterView[], jelly: JellyActor) {
+/**
+ * Lets visitors play: with the chapter's button, or by clicking the jelly itself.
+ * The jelly is asked for each time, because it can arrive after the page.
+ */
+export function setUpToys(views: ChapterView[], getJelly: () => JellyActor | null) {
   const timesPlayed = new Map<ChapterView, number>();
 
   function play(view: ChapterView) {
@@ -11,7 +14,7 @@ export function setUpToys(views: ChapterView[], jelly: JellyActor) {
     const times = (timesPlayed.get(view) ?? 0) + 1;
     timesPlayed.set(view, times);
     view.toyScore.textContent = toy.score(times);
-    jelly.move(toy.move);
+    getJelly()?.move(toy.move);
   }
 
   for (const view of views) {
@@ -21,7 +24,8 @@ export function setUpToys(views: ChapterView[], jelly: JellyActor) {
 
   window.addEventListener('pointerdown', (event) => {
     const clickedControl = event.target instanceof Element && event.target.closest('a, button');
-    if (clickedControl) return;
+    const jelly = getJelly();
+    if (clickedControl || !jelly) return;
     jelly.poke();
     if (jelly.isAt(event.clientX, event.clientY)) play(views[jelly.restingIn()]);
   });

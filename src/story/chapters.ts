@@ -137,7 +137,10 @@ export const chapters: Chapter[] = [
     },
     text: 'I go to the gym and wanted to see my progress, so I built Vertéa. It remembers my last set, shows me 1,324 animated exercises, and logs every set from my phone.',
     tags: ['React', 'TypeScript', 'Express', 'SQLite'],
-    links: [{ label: 'See the code', href: 'https://github.com/leenaAhmed/Verta-Fitness' }],
+    links: [
+      { label: 'Open Vertéa', href: 'https://vertea-pink.vercel.app' },
+      { label: 'See the code', href: 'https://github.com/leenaAhmed/Verta-Fitness' },
+    ],
   },
   {
     id: 'little',

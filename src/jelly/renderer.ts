@@ -32,13 +32,16 @@ export interface JellyFrame {
   color: number[];
 }
 
-export type JellyRenderer = NonNullable<ReturnType<typeof createJellyRenderer>>;
+export type JellyRenderer = ReturnType<typeof createRenderer>;
 
 const slowFrameMs = 22;
 const slowFramesAllowed = 40;
 const lowestQuality = 0.6;
 
-function buildProgram(gl: WebGL2RenderingContext) {
+const nextFrame = () => new Promise(requestAnimationFrame);
+
+/** The first visit can take seconds to prepare the shader, so wait without freezing the page. */
+async function buildProgram(gl: WebGL2RenderingContext) {
   const program = gl.createProgram();
   const sources = [
     [gl.VERTEX_SHADER, vertexSource],
@@ -48,20 +51,34 @@ function buildProgram(gl: WebGL2RenderingContext) {
     const shader = gl.createShader(type)!;
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-      console.error(gl.getShaderInfoLog(shader));
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
+
+  const parallel = gl.getExtension('KHR_parallel_shader_compile');
+  if (parallel) {
+    while (!gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) await nextFrame();
+  }
+  if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program;
+
+  for (const shader of gl.getAttachedShaders(program) ?? []) {
+    console.error(gl.getShaderInfoLog(shader));
+  }
+  return null;
 }
 
-/** Returns null when WebGL is missing. The page still reads fine without the jelly. */
-export function createJellyRenderer(canvas: HTMLCanvasElement) {
+/** Resolves to null when WebGL is missing. The page still reads fine without the jelly. */
+export async function loadJellyRenderer(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' });
-  const program = gl && buildProgram(gl);
-  if (!gl || !program) return null;
+  const program = gl && (await buildProgram(gl));
+  return gl && program ? createRenderer(canvas, gl, program) : null;
+}
 
+function createRenderer(
+  canvas: HTMLCanvasElement,
+  gl: WebGL2RenderingContext,
+  program: WebGLProgram,
+) {
   gl.useProgram(program);
 
   // One triangle that covers the whole screen.
@@ -91,7 +108,7 @@ export function createJellyRenderer(canvas: HTMLCanvasElement) {
     height = pageHeight;
     canvas.width = Math.round(width * quality);
     canvas.height = Math.round(height * quality);
-    gl!.viewport(0, 0, canvas.width, canvas.height);
+    gl.viewport(0, 0, canvas.width, canvas.height);
   }
 
   /** On slow machines, draw fewer pixels instead of dropping frames. */
@@ -108,13 +125,13 @@ export function createJellyRenderer(canvas: HTMLCanvasElement) {
   }
 
   function uploadPicture(source: HTMLCanvasElement, existing?: WebGLTexture) {
-    const picture = existing ?? gl!.createTexture();
-    gl!.activeTexture(gl!.TEXTURE0);
-    gl!.bindTexture(gl!.TEXTURE_2D, picture);
-    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, source);
-    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_S, gl!.CLAMP_TO_EDGE);
-    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_T, gl!.CLAMP_TO_EDGE);
-    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MIN_FILTER, gl!.LINEAR);
+    const picture = existing ?? gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, picture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     return picture;
   }
 
@@ -122,37 +139,37 @@ export function createJellyRenderer(canvas: HTMLCanvasElement) {
     adjustQuality();
     const { upper, lower } = frame;
 
-    gl!.activeTexture(gl!.TEXTURE0);
-    gl!.bindTexture(gl!.TEXTURE_2D, upper.picture);
-    gl!.uniform1i(uniform('uUpperPicture'), 0);
-    gl!.activeTexture(gl!.TEXTURE1);
-    gl!.bindTexture(gl!.TEXTURE_2D, lower.picture);
-    gl!.uniform1i(uniform('uLowerPicture'), 1);
-    gl!.uniform4f(uniform('uPictureSpan'), upper.top, upper.height, lower.top, lower.height);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, upper.picture);
+    gl.uniform1i(uniform('uUpperPicture'), 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, lower.picture);
+    gl.uniform1i(uniform('uLowerPicture'), 1);
+    gl.uniform4f(uniform('uPictureSpan'), upper.top, upper.height, lower.top, lower.height);
 
-    gl!.uniform2f(uniform('uPageSize'), width, height);
+    gl.uniform2f(uniform('uPageSize'), width, height);
     setNumber('uPixelScale', canvas.height / height);
     setNumber('uEdge', frame.edge);
     setNumber('uDripLength', frame.dripLength);
     setNumber('uDripWaves', frame.dripWaves);
 
-    gl!.uniform2f(uniform('uCenter'), frame.x, frame.y);
+    gl.uniform2f(uniform('uCenter'), frame.x, frame.y);
     setNumber('uRadius', frame.radius);
     setNumber('uTime', frame.time);
-    gl!.uniform1i(uniform('uShapeFrom'), frame.shapeFrom);
-    gl!.uniform1i(uniform('uShapeTo'), frame.shapeTo);
+    gl.uniform1i(uniform('uShapeFrom'), frame.shapeFrom);
+    gl.uniform1i(uniform('uShapeTo'), frame.shapeTo);
     setNumber('uMorph', frame.morph);
     setNumber('uRoll', frame.roll);
     setNumber('uSquash', frame.squash);
     setNumber('uRipple', frame.ripple);
     setNumber('uGrow', Math.max(frame.grow, 0.001));
     setNumber('uDensity', frame.density);
-    gl!.uniform2fv(uniform('uLean'), frame.lean);
-    gl!.uniform2fv(uniform('uTilt'), frame.tilt);
-    gl!.uniform3fv(uniform('uDroplet'), frame.droplet);
-    gl!.uniform3fv(uniform('uColor'), frame.color);
+    gl.uniform2fv(uniform('uLean'), frame.lean);
+    gl.uniform2fv(uniform('uTilt'), frame.tilt);
+    gl.uniform3fv(uniform('uDroplet'), frame.droplet);
+    gl.uniform3fv(uniform('uColor'), frame.color);
 
-    gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
   return { resize, uploadPicture, draw };

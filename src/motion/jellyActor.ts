@@ -93,6 +93,10 @@ export function createJellyActor(renderer: JellyRenderer, views: ChapterView[]) 
     lastCalmFrame = '';
   }
 
+  function appear() {
+    gsap.to(body, { grow: 1, duration: 1.5, ease: 'elastic.out(1, 0.4)' });
+  }
+
   function poke(strength = 1) {
     if (prefersCalm) return;
     gsap.fromTo(
@@ -235,7 +239,7 @@ export function createJellyActor(renderer: JellyRenderer, views: ChapterView[]) 
   }
 
   return {
-    body,
+    appear,
     repaint,
     poke,
     update,

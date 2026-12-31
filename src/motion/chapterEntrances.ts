@@ -4,8 +4,11 @@ import type { ChapterView } from '../page/renderPage';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** The name drops in letter by letter, then its dot pops up. */
-export function playOpening(hero: ChapterView, growJelly: gsap.TweenTarget) {
+/** How long after the opening starts the dot can pop up. */
+export const dotCueSeconds = 0.8;
+
+/** The name drops in letter by letter. Its dot follows when the jelly is ready. */
+export function playOpening(hero: ChapterView) {
   return gsap
     .timeline()
     .from(hero.letters, { yPercent: -170, duration: 0.55, ease: 'power3.in', stagger: 0.07 })
@@ -22,7 +25,6 @@ export function playOpening(hero: ChapterView, growJelly: gsap.TweenTarget) {
       },
       0.55,
     )
-    .to(growJelly, { grow: 1, duration: 1.5, ease: 'elastic.out(1, 0.4)' }, 0.8)
     .from(
       hero.titleWords,
       { yPercent: 125, duration: 0.7, ease: 'power3.out', stagger: 0.05 },
