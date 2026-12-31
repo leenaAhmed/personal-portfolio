@@ -95,6 +95,36 @@ section:not(:last-child)::after {
   display: inline-block;
 }
 
+.toy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 16px;
+  font-weight: 700;
+}
+.toy[hidden] {
+  display: none;
+}
+.toy button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 2px solid currentColor;
+  border-radius: 22px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.toy button:hover {
+  background: var(--ink);
+  color: var(--ground);
+}
+.toy button:active {
+  transform: scale(0.95);
+}
+
 .details {
   justify-self: end;
   max-width: 27em;

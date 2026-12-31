@@ -1,5 +1,14 @@
 /** Order matters: the position in this list is the shape's number in jelly.frag. */
-export const shapeNames = ['blob', 'donut', 'heart', 'star', 'dumbbell', 'cube', 'sprout'] as const;
+export const shapeNames = [
+  'blob',
+  'donut',
+  'heart',
+  'star',
+  'dumbbell',
+  'cube',
+  'sprout',
+  'cup',
+] as const;
 
 export type ShapeName = (typeof shapeNames)[number];
 

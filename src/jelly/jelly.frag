@@ -104,6 +104,18 @@ float sprout(vec3 p) {
   return smoothUnion(stem, min(bigLeaf, smallLeaf), .2);
 }
 
+float cup(vec3 p) {
+  p.yz *= rotate(-.5);
+  p.x += .16;
+  vec2 wall = vec2(length(p.xz) - .5, abs(p.y) - .5);
+  float body = length(max(wall, 0.)) + min(max(wall.x, wall.y), 0.) - .16;
+  float hollow = max(length(p.xz) - .46, -.36 - p.y);
+  float mug = -smoothUnion(-body, hollow, .12);
+  float handle = length(vec2(length(p.xy - vec2(.68, 0.)) - .3, p.z)) - .11;
+  handle = max(handle, .56 - length(p.xz));   // keep the handle out of the cup
+  return smoothUnion(mug, handle, .1);
+}
+
 float shape(int number, vec3 p) {
   if (number == 0) return blob(p);
   if (number == 1) return donut(p);
@@ -111,7 +123,8 @@ float shape(int number, vec3 p) {
   if (number == 3) return star(p);
   if (number == 4) return dumbbell(p);
   if (number == 5) return cube(p);
-  return sprout(p);
+  if (number == 6) return sprout(p);
+  return cup(p);
 }
 
 // Distance from p to the surface: negative inside the jelly.

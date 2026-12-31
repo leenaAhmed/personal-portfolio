@@ -13,6 +13,7 @@ import { createJellyActor } from './motion/jellyActor';
 import { squashLettersOnHover } from './motion/letters';
 import { trackPointer } from './motion/pointer';
 import { prefersCalm } from './motion/preferences';
+import { setUpToys } from './motion/toys';
 import { dripLength, readScroll } from './motion/scroll';
 import { measurePage, page } from './page/measurePage';
 import { renderPage } from './page/renderPage';
@@ -57,6 +58,7 @@ async function start() {
     document.fonts.load('100px Chango', 'LÉı'),
     document.fonts.load('18px "Figtree Variable"'),
   ]);
+  if (jelly && !prefersCalm) setUpToys(views, jelly);
   layout();
   relayoutOnResize();
   gsap.ticker.add(onFrame);
@@ -66,7 +68,6 @@ async function start() {
   squashLettersOnHover(views);
   animateChapters(views);
   playOpening(views[0], jelly?.body ?? {});
-  window.addEventListener('pointerdown', () => jelly?.poke());
 }
 
 start();

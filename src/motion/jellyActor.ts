@@ -6,6 +6,7 @@ import { isNarrow, page } from '../page/measurePage';
 import { paintChapter } from '../page/paintChapter';
 import type { ChapterView } from '../page/renderPage';
 import { jellyColor } from '../story/palette';
+import { createMoves, createMoveState, type MoveName } from './jellyMoves';
 import { bumpWord, squashLetters } from './letters';
 import { pointer } from './pointer';
 import { prefersCalm } from './preferences';
@@ -18,6 +19,7 @@ const flightEase = gsap.parseEase('power2.inOut');
 const jumpHeight = 0.12; // share of the screen height
 const hopHeight = 0.24; // share of the jelly's radius
 const dropletRadius = 0.17;
+const liftHeight = 0.32; // share of the jelly's radius
 
 interface Pose {
   x: number;
@@ -57,9 +59,13 @@ export function createJellyActor(renderer: JellyRenderer, views: ChapterView[]) 
     dropletX: 1.5,
     dropletY: 0.9,
   };
+  const played = createMoveState();
+  const { moves, reset: stopPlaying } = createMoves(played);
+  let currentPose: Pose = { x: 0, y: 0, radius: 0 };
   let pictures: WebGLTexture[] = [];
   let position = 0;
   let landedOn = 0;
+  let hasLeft = false;
   let lastCalmFrame = '';
 
   const hop = createHop();
@@ -105,6 +111,11 @@ export function createJellyActor(renderer: JellyRenderer, views: ChapterView[]) 
     const nearest = Math.round(position);
     const isResting = Math.abs(position - nearest) < 0.04;
 
+    if (Math.abs(position - landedOn) > 0.04 && !hasLeft) {
+      hasLeft = true;
+      stopPlaying();
+    }
+    if (isResting) hasLeft = false;
     if (isResting && nearest !== landedOn) {
       landedOn = nearest;
       poke(0.7);
@@ -168,7 +179,12 @@ export function createJellyActor(renderer: JellyRenderer, views: ChapterView[]) 
     });
     const pose: Pose = interpolate(start, end, flight);
     const { x, radius } = pose;
-    const y = pose.y - midAir * page.height * jumpHeight - body.hop * radius * hopHeight;
+    const y =
+      pose.y -
+      midAir * page.height * jumpHeight -
+      body.hop * radius * hopHeight -
+      played.lift * radius * liftHeight;
+    currentPose = { x, y, radius };
 
     noticeLanding({ x, y, radius });
     if (!prefersCalm) moveDroplet(time, { x, y, radius });
@@ -181,6 +197,7 @@ export function createJellyActor(renderer: JellyRenderer, views: ChapterView[]) 
     }
 
     const now = prefersCalm ? 0 : time;
+    const isDisguised = played.disguise > 0.001 && flight < 0.1;
     const spinDirection = end.x >= start.x ? 1 : -1;
     renderer.draw({
       upper,
@@ -193,12 +210,12 @@ export function createJellyActor(renderer: JellyRenderer, views: ChapterView[]) 
       radius,
       time: now,
       shapeFrom: shapeNumber(from.chapter.shape),
-      shapeTo: shapeNumber(to.chapter.shape),
-      morph: flight,
-      roll: prefersCalm ? 0 : -flight * 2 * Math.PI * spinDirection,
+      shapeTo: shapeNumber(isDisguised ? played.disguiseShape : to.chapter.shape),
+      morph: isDisguised ? played.disguise : flight,
+      roll: prefersCalm ? 0 : played.spin - flight * 2 * Math.PI * spinDirection,
       squash: body.squash + body.hopSquash + midAir * 0.18,
       ripple: body.ripple,
-      grow: body.grow,
+      grow: body.grow * played.growth,
       density: interpolate(from.mood.jellyDensity, to.mood.jellyDensity, flight),
       lean: [body.leanX, body.leanY],
       tilt: [
@@ -214,5 +231,16 @@ export function createJellyActor(renderer: JellyRenderer, views: ChapterView[]) 
     });
   }
 
-  return { body, repaint, poke, update };
+  return {
+    body,
+    repaint,
+    poke,
+    update,
+    move: (name: MoveName) => moves[name](),
+    restingIn: () => landedOn,
+    isAt: (x: number, y: number) =>
+      Math.hypot(x - currentPose.x, y - currentPose.y) < currentPose.radius * 1.1,
+  };
 }
+
+export type JellyActor = ReturnType<typeof createJellyActor>;

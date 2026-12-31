@@ -1,4 +1,11 @@
-import { navigation, siteName, type Chapter, type Job, type Link } from '../story/chapters';
+import {
+  navigation,
+  siteName,
+  type Chapter,
+  type Job,
+  type Link,
+  type Toy,
+} from '../story/chapters';
 import { moods, type Mood } from '../story/palette';
 import { element } from './elements';
 
@@ -12,6 +19,8 @@ export interface ChapterView {
   copyLayer: HTMLElement;
   copy: HTMLElement;
   titleWords: HTMLElement[];
+  toy?: HTMLElement;
+  toyScore?: HTMLElement;
   drip?: SVGSVGElement;
   wordSize: number;
   wordMiddle: number;
@@ -32,6 +41,18 @@ const renderJob = (job: Job) =>
     element('p', { className: 'role' }, `${job.role}, ${job.dates}`),
     element('p', {}, job.text),
   );
+
+/** Hidden until `setUpToys` runs, because it needs the jelly. */
+function renderToy({ label }: Toy) {
+  const score = element('output', {});
+  const toy = element(
+    'div',
+    { className: 'toy', hidden: true },
+    element('button', {}, label),
+    score,
+  );
+  return { toy, toyScore: score };
+}
 
 function renderDrip(color: string) {
   const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -63,6 +84,9 @@ function renderChapter(chapter: Chapter, previous?: Chapter): ChapterView {
     title.append(element('span', { className: 'mask' }, titleWord), ' '),
   );
 
+  const { toy, toyScore } = chapter.toy ? renderToy(chapter.toy) : {};
+  const headline = element('div', {}, title, toy);
+
   const { text, tags, links, jobs } = chapter;
   const details = element(
     'div',
@@ -74,7 +98,7 @@ function renderChapter(chapter: Chapter, previous?: Chapter): ChapterView {
   const copy = element(
     'div',
     { className: 'copy' },
-    title,
+    headline,
     details.hasChildNodes() && details,
     jobs && element('ol', { className: 'jobs' }, ...jobs.map(renderJob)),
   );
@@ -96,6 +120,8 @@ function renderChapter(chapter: Chapter, previous?: Chapter): ChapterView {
     copyLayer,
     copy,
     titleWords,
+    toy,
+    toyScore,
     drip,
     ...sizes,
   };

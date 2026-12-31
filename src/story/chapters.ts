@@ -1,3 +1,4 @@
+import type { MoveName } from '../motion/jellyMoves';
 import type { ShapeName } from '../jelly/shapes';
 import type { MoodName } from './palette';
 
@@ -13,6 +14,14 @@ export interface Job {
   text: string;
 }
 
+/** Something small to play with in a chapter. */
+export interface Toy {
+  move: MoveName;
+  label: string;
+  /** What to say after playing this many times. */
+  score: (times: number) => string;
+}
+
 export interface Chapter {
   id: string;
   /** The giant word behind the jelly. Short words look best. */
@@ -26,6 +35,7 @@ export interface Chapter {
   restAt?: [x: number, y: number];
   mood: MoodName;
   title: string;
+  toy?: Toy;
   text?: string;
   tags?: string[];
   jobs?: Job[];
@@ -53,10 +63,6 @@ export const chapters: Chapter[] = [
     mood: 'day',
     title: 'The dot on my\u00a0i never sits still.',
     text: "I'm Lina, a frontend engineer in Cairo. Scroll to see where it goes.",
-    links: [
-      { label: 'Follow the dot', href: '#about' },
-      { label: 'Skip to projects', href: '#projects' },
-    ],
   },
   {
     id: 'about',
@@ -65,6 +71,11 @@ export const chapters: Chapter[] = [
     restAt: [0.66, 0.4],
     mood: 'morning',
     title: 'First, it had to learn its shape.',
+    toy: {
+      move: 'disguise',
+      label: 'Try another shape',
+      score: (times) => (times < 7 ? '' : 'All seven!'),
+    },
     text: 'Computer engineering at Al-Azhar, then frontend and mobile development at ITI. These are the tools that stuck.',
     tags: [
       'Angular',
@@ -97,7 +108,7 @@ export const chapters: Chapter[] = [
         company: 'MEDOC',
         role: 'Software Engineer',
         dates: '2023 to 2025',
-        text: 'White-label sites for 250+ healthcare providers, and a clinic dashboard for appointments, inventory and invoices.',
+        text: 'Medical software: white-label sites for 250+ healthcare providers, and a clinic dashboard for appointments, inventory and invoices.',
       },
       {
         company: 'MaxAB',
@@ -114,7 +125,15 @@ export const chapters: Chapter[] = [
     restAt: [0.6, 0.41],
     mood: 'night',
     title: 'After hours, it started lifting.',
-    text: 'Vertéa is a training app that remembers your last set. Pick or build a program, follow 1,324 animated exercises, and log every set from your phone.',
+    toy: {
+      move: 'lift',
+      label: 'Do a rep',
+      score: (times) => {
+        if (times === 1) return '1 rep';
+        return times < 12 ? `${times} reps` : `${times} reps. Set done!`;
+      },
+    },
+    text: 'I go to the gym and wanted to see my progress, so I built Vertéa. It remembers my last set, shows me 1,324 animated exercises, and logs every set from my phone.',
     tags: ['React', 'TypeScript', 'Express', 'SQLite'],
     links: [{ label: 'See the code', href: 'https://github.com/leenaAhmed/Verta-Fitness' }],
   },
@@ -125,7 +144,12 @@ export const chapters: Chapter[] = [
     restAt: [0.42, 0.39],
     mood: 'evening',
     title: 'Then it grew, little by little.',
-    text: 'Little is a habit tracker with reminders in Egyptian Arabic and weekly challenges between friends. It keeps working offline.',
+    toy: {
+      move: 'grow',
+      label: 'Water it',
+      score: (times) => (times < 7 ? `Day ${times}` : `Day ${times}. Siblings, beware.`),
+    },
+    text: 'I wanted one place for my habits, and a way to challenge my siblings over them. So Little has weekly challenges between friends, and reminders in Egyptian Arabic. It works offline too.',
     tags: ['React', 'TypeScript', 'Supabase', 'PWA'],
     links: [
       { label: 'Open Little', href: 'https://getlittle.vercel.app' },
@@ -137,10 +161,33 @@ export const chapters: Chapter[] = [
     word: 'PLAY',
     shape: 'star',
     restAt: [0.6, 0.41],
-    mood: 'morning',
-    title: 'By morning, it just wanted to play.',
-    text: 'This page is one shape, drawn from scratch in a shader. Poke it. Try the letters too.',
+    mood: 'day',
+    title: 'Some days, it just wants to play.',
+    toy: {
+      move: 'spin',
+      label: 'Spin it',
+      score: (times) => (times < 5 ? '' : 'So dizzy!'),
+    },
+    text: 'I made this page to have fun with motion. It is one shape, drawn from scratch in a shader. Poke it. Try the letters too.',
     tags: ['WebGL', 'GLSL', 'GSAP', 'Canvas'],
+  },
+  {
+    id: 'java',
+    word: 'JAVA',
+    shape: 'cup',
+    restAt: [0.42, 0.41],
+    mood: 'morning',
+    title: "Right now, it's on its first cup of Java.",
+    toy: {
+      move: 'sip',
+      label: 'Take a sip',
+      score: (times) => {
+        if (times === 1) return '1 sip';
+        return times < 5 ? `${times} sips` : `${times} sips. Wide awake.`;
+      },
+    },
+    text: "I'm learning Java one topic at a time. So far: OOP, collections, and a small mortgage calculator. My notes are open.",
+    links: [{ label: 'See my notes', href: 'https://github.com/leenaAhmed/java-learning-path' }],
   },
   {
     id: 'contact',
@@ -150,7 +197,7 @@ export const chapters: Chapter[] = [
     shape: 'heart',
     mood: 'day',
     title: "Now it's back, with a bit more heart.",
-    text: "If you have something in mind, I'd love to hear it.",
+    text: "That's me so far. What are you working on?",
     links: [
       { label: 'Write to me', href: 'mailto:leenaelhosary@gmail.com' },
       { label: 'LinkedIn', href: 'https://www.linkedin.com/in/lina-ahmed98' },

@@ -21,6 +21,7 @@ Built with TypeScript, Vite, GSAP and WebGL.
 | Text, links, jobs, projects, the order of chapters | `src/story/chapters.ts`          |
 | Colours, and which colours go together             | `src/story/palette.ts`           |
 | How the jelly moves, jumps and hops                | `src/motion/jellyActor.ts`       |
+| The small games: what the jelly does when you play | `src/motion/jellyMoves.ts`       |
 | How words and titles enter and leave               | `src/motion/chapterEntrances.ts` |
 | Layout and text styles                             | `src/styles/`                    |
 
