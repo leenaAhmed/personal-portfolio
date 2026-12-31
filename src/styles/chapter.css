@@ -1,0 +1,180 @@
+/*
+ * A section is taller than the screen, and its two layers stick to the top.
+ * That holds the chapter still for a moment before the next one arrives.
+ * The layers are separate so the jelly can pass between the word and the text.
+ */
+section {
+  --hold: 45svh;
+  position: relative;
+  display: grid;
+  background: var(--ground);
+  color: var(--ink);
+  overflow: clip;
+}
+section:not(:last-child)::after {
+  content: '';
+  height: var(--hold);
+}
+.word-layer,
+.copy-layer {
+  position: sticky;
+  top: 0;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: start;
+}
+
+.word-layer {
+  display: grid;
+  place-content: center;
+  padding-top: 56px;
+}
+#top .word-layer,
+#contact .word-layer {
+  padding-top: max(17vh, 120px);
+}
+.word {
+  margin: 0;
+  color: var(--word);
+  font:
+    400 24vw/1 Chango,
+    system-ui,
+    sans-serif;
+  font-kerning: none;
+  white-space: nowrap;
+  user-select: none;
+}
+.word span {
+  display: inline-block;
+  transform-origin: 50% 88%;
+}
+
+.drip {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 0;
+}
+
+.copy-layer {
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100vh;
+  min-height: 100svh;
+  pointer-events: none;
+}
+.copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 20px 8vw;
+  padding: 0 var(--gutter) max(4.5vh, 28px, env(safe-area-inset-bottom));
+}
+.copy > * {
+  pointer-events: auto;
+}
+.title {
+  max-width: 13em;
+  margin: 0;
+  font-size: clamp(28px, 3.5vw, 52px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.mask {
+  display: inline-block;
+  margin-bottom: -0.2em;
+  padding-bottom: 0.2em;
+  overflow: clip;
+  vertical-align: top;
+}
+.mask span {
+  display: inline-block;
+}
+
+.details {
+  justify-self: end;
+  max-width: 27em;
+}
+.details p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 14px 0 0;
+  padding: 0;
+  font-weight: 800;
+  list-style: none;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 24px;
+  margin-top: 16px;
+}
+.button,
+.plain-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  font-weight: 800;
+}
+.button {
+  padding: 0 26px;
+  border-radius: 26px;
+  background: var(--ink);
+  color: var(--ground);
+  text-decoration: none;
+}
+.plain-link {
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.jobs {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 4vw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jobs h3 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.jobs p {
+  margin: 6px 0 0;
+  text-wrap: pretty;
+}
+.jobs .role {
+  margin-top: 2px;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .copy {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .details {
+    justify-self: start;
+  }
+  .jobs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #jobs .copy-layer {
+    padding-top: 58svh;
+  }
+}

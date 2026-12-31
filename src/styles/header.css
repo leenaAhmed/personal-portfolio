@@ -1,0 +1,53 @@
+#header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: max(14px, env(safe-area-inset-top)) var(--gutter) 14px;
+  font-weight: 700;
+  transition: color 0.3s;
+}
+#header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+#header .home {
+  font:
+    400 22px/1 Chango,
+    system-ui,
+    sans-serif;
+}
+nav {
+  display: flex;
+  gap: clamp(13px, 3vw, 40px);
+}
+nav a {
+  background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.75em) / 0 3px no-repeat;
+  transition: background-size 0.3s;
+}
+nav a:hover,
+nav a[aria-current] {
+  background-size: 100% 3px;
+}
+.skip {
+  position: fixed;
+  top: -80px;
+  left: 16px;
+  z-index: 4;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #fff1e6;
+}
+.skip:focus {
+  top: 16px;
+}
+
+@media (max-width: 760px) {
+  nav {
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,47 @@
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+body {
+  --gutter: max(4vw, 20px);
+  margin: 0;
+  overflow-x: clip;
+  background: #ff5c8f;
+  color: #3a0823;
+  font:
+    500 18px/1.5 'Figtree Variable',
+    system-ui,
+    sans-serif;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* Layers, back to front: ground and words, jelly, text, header. */
+#jelly-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  body {
+    font-size: 17px;
+  }
+}
