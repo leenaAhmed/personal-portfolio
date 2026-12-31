@@ -76,7 +76,7 @@ export const chapters: Chapter[] = [
     toy: {
       move: 'disguise',
       label: 'Try another shape',
-      score: (times) => (times < 7 ? '' : 'All seven!'),
+      score: (times) => (times < 9 ? '' : 'All nine!'),
     },
     text: 'Computer engineering at Al-Azhar, then frontend and mobile development at ITI. These are the tools that stuck.',
     tags: [
@@ -160,6 +160,30 @@ export const chapters: Chapter[] = [
     links: [
       { label: 'Open Little', href: 'https://getlittle.vercel.app' },
       { label: 'See the code', href: 'https://github.com/leenaAhmed/little-tracker' },
+    ],
+  },
+  {
+    id: 'ghorza',
+    partOf: '#projects',
+    word: 'GHORZA',
+    spokenWord: 'Ghorza',
+    shape: 'yarn',
+    restAt: [0.6, 0.41],
+    mood: 'morning',
+    title: 'Then it got tangled up in yarn.',
+    toy: {
+      move: 'stitch',
+      label: 'Make a stitch',
+      score: (times) => {
+        if (times === 1) return '1 stitch';
+        return times < 10 ? `${times} stitches` : `${times} stitches. Row done!`;
+      },
+    },
+    text: 'I love to crochet, so I built Ghorza, Arabic for “stitch”. Tell it your yarn and how much time you have. It suggests three things to make, then counts your rows, in Arabic or English.',
+    tags: ['Next.js', 'React', 'TypeScript', 'RTL'],
+    links: [
+      { label: 'Open Ghorza', href: 'https://ghorza-crochet.vercel.app/en' },
+      { label: 'See the code', href: 'https://github.com/leenaAhmed/Ghorza-Crochet-app' },
     ],
   },
   {

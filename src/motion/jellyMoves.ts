@@ -51,6 +51,15 @@ export function createMoves(state: ReturnType<typeof createMoveState>) {
         .to(state, { spin: 0, lift: 0, duration: 1.2, ease: 'elastic.out(1, 0.4)' }, '+=0.25');
     },
 
+    /** Hook the yarn, pull it through. */
+    stitch() {
+      gsap
+        .timeline({ defaults: { overwrite: 'auto' } })
+        .to(state, { spin: -0.7, lift: -0.2, duration: 0.28, ease: 'power2.inOut' })
+        .to(state, { spin: 0.35, lift: 0.5, duration: 0.3, ease: 'power2.out' })
+        .to(state, { spin: 0, lift: 0, duration: 1.1, ease: 'elastic.out(1, 0.45)' });
+    },
+
     /** Pull back, fly off the screen, and come back from the other side. */
     shoot() {
       gsap

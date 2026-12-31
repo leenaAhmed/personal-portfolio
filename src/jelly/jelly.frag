@@ -126,6 +126,23 @@ float arrow(vec3 p) {
   return smoothUnion(d, thicken(feathers, p.z, .16, .08), .1);
 }
 
+float yarn(vec3 p) {
+  // Strands run around one axis, and a raised band of them crosses over.
+  vec3 q = p + vec3(.08, .06, 0.);
+  float r = length(q), low = dot(q, vec3(.42, .91, 0.)) / r, high = dot(q, vec3(.74, -.5, .45)) / r;
+  float raised = smoothstep(.46, .38, abs(high));
+  // Strands flatten where the two directions meet, and away from the ball.
+  float strands = .05 * abs(2. * raised - 1.) * clamp(5. - 5. * r, 0., 1.);
+  float ball = r - mix(.71, .77, raised) - strands * abs(cos(mix(low, high, step(.5, raised)) * 14.));
+
+  // The crochet hook goes through the ball, and has a notch near its tip.
+  vec2 h = p.xy * mat2(.68, .73, -.73, .68);
+  float along = h.x - clamp(h.x, -1.2, 1.2);
+  float hook = length(vec3(along, h.y, p.z)) - .09 - .05 * smoothstep(.85, 1.15, h.x);
+  hook = max(hook, .1 - length(h - vec2(1.04, -.15)));
+  return min(ball * .75, hook);
+}
+
 float shape(int number, vec3 p) {
   if (number == 0) return blob(p);
   if (number == 1) return donut(p);
@@ -135,7 +152,8 @@ float shape(int number, vec3 p) {
   if (number == 5) return cube(p);
   if (number == 6) return sprout(p);
   if (number == 7) return cup(p);
-  return arrow(p);
+  if (number == 8) return arrow(p);
+  return yarn(p);
 }
 
 // Distance from p to the surface: negative inside the jelly.
