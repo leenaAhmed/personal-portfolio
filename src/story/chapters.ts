@@ -176,25 +176,6 @@ export const chapters: Chapter[] = [
     tags: ['WebGL', 'GLSL', 'GSAP', 'Canvas'],
   },
   {
-    id: 'hobbies',
-    partOf: '#about',
-    word: 'AIM',
-    shape: 'arrow',
-    restAt: [0.55, 0.4],
-    mood: 'evening',
-    title: 'Other days, it goes wherever it likes.',
-    toy: {
-      move: 'shoot',
-      label: 'Take a shot',
-      score: (times) => {
-        const points = [7, 9, 10, 8, 10][(times - 1) % 5];
-        return points === 10 ? '10. Bullseye!' : `${points} points`;
-      },
-    },
-    text: 'I used to do archery, with a real bow and arrow. I also travel, read, crochet and keep a journal. Mostly, I like discovering things.',
-    tags: ['Archery', 'Travel', 'Books', 'Crochet', 'Journaling'],
-  },
-  {
     id: 'java',
     partOf: '#about',
     word: 'JAVA',
@@ -212,6 +193,25 @@ export const chapters: Chapter[] = [
     },
     text: "I'm learning Java one topic at a time. So far: OOP, collections, and a small mortgage calculator. My notes are open.",
     links: [{ label: 'See my notes', href: 'https://github.com/leenaAhmed/java-learning-path' }],
+  },
+  {
+    id: 'hobbies',
+    partOf: '#about',
+    word: 'AIM',
+    shape: 'arrow',
+    restAt: [0.55, 0.4],
+    mood: 'evening',
+    title: 'Off duty, it goes wherever it likes.',
+    toy: {
+      move: 'shoot',
+      label: 'Take a shot',
+      score: (times) => {
+        const points = [7, 9, 10, 8, 10][(times - 1) % 5];
+        return points === 10 ? '10. Bullseye!' : `${points} points`;
+      },
+    },
+    text: 'I used to do archery, with a real bow and arrow. I also travel, read, crochet and keep a journal. Mostly, I like discovering things.',
+    tags: ['Archery', 'Travel', 'Books', 'Crochet', 'Journaling'],
   },
   {
     id: 'contact',
