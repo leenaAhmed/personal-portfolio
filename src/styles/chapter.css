@@ -193,6 +193,28 @@ section:not(:last-child)::after {
   font-weight: 700;
 }
 
+/* With motion on, the jobs share one spot and take turns. */
+.one-by-one {
+  --hold: calc(var(--jobs) * 75svh);
+}
+.one-by-one .jobs li {
+  display: grid;
+  grid-area: 1 / 1 / 2 / -1;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-content: start;
+  gap: 0 8vw;
+}
+.one-by-one .jobs h3 {
+  grid-column: 1 / -1;
+  color: var(--word);
+  font-size: clamp(36px, 6vw, 92px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.one-by-one .jobs p {
+  margin-top: 6px;
+}
+
 @media (max-width: 760px) {
   .copy {
     grid-template-columns: minmax(0, 1fr);
@@ -204,7 +226,10 @@ section:not(:last-child)::after {
   .jobs {
     grid-template-columns: minmax(0, 1fr);
   }
-  #jobs .copy-layer {
+  .one-by-one .jobs li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #jobs:not(.one-by-one) .copy-layer {
     padding-top: 58svh;
   }
 }

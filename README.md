@@ -23,6 +23,7 @@ Built with TypeScript, Vite, GSAP and WebGL.
 | How the jelly moves, jumps and hops                | `src/motion/jellyActor.ts`       |
 | The small games: what the jelly does when you play | `src/motion/jellyMoves.ts`       |
 | How words and titles enter and leave               | `src/motion/chapterEntrances.ts` |
+| How the jobs take turns                            | `src/motion/jobsOneByOne.ts`     |
 | Layout and text styles                             | `src/styles/`                    |
 
 **To add a chapter**, add an object to `chapters` with a `word`, a `shape` and a `mood`. The page, the colours and the jelly follow.

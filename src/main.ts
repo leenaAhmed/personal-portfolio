@@ -10,6 +10,7 @@ import { loadJellyRenderer } from './jelly/renderer';
 import { animateChapters, dotCueSeconds, playOpening } from './motion/chapterEntrances';
 import { createHeader } from './motion/header';
 import { createJellyActor, type JellyActor } from './motion/jellyActor';
+import { showJobsOneByOne } from './motion/jobsOneByOne';
 import { squashLettersOnHover } from './motion/letters';
 import { trackPointer } from './motion/pointer';
 import { prefersCalm } from './motion/preferences';
@@ -68,7 +69,10 @@ async function start() {
     document.fonts.load('100px Chango', 'LÉı'),
     document.fonts.load('18px "Figtree Variable"'),
   ]);
-  if (!prefersCalm) setUpToys(views, () => jelly);
+  if (!prefersCalm) {
+    setUpToys(views, () => jelly);
+    showJobsOneByOne(views, () => jelly?.move('spin'));
+  }
   layout();
   relayoutOnResize();
   gsap.ticker.add(onFrame);
