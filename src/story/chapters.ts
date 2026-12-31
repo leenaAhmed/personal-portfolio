@@ -179,7 +179,7 @@ export const chapters: Chapter[] = [
         return times < 10 ? `${times} stitches` : `${times} stitches. Row done!`;
       },
     },
-    text: 'I love to crochet, so I built Ghorza, Arabic for “stitch”. Tell it your yarn and how much time you have. It suggests three things to make, then counts your rows, in Arabic or English.',
+    text: 'I love to crochet, so I built Ghorza, Arabic for “stitch”. Swipe through ideas, or let it choose by your yarn and your time. It teaches beginners from zero and counts your rows, in Arabic or English.',
     tags: ['Next.js', 'React', 'TypeScript', 'RTL'],
     links: [
       { label: 'Open Ghorza', href: 'https://ghorza-crochet.vercel.app/en' },
