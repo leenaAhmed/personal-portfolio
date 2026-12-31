@@ -145,9 +145,7 @@ section:not(:last-child)::after {
 .below .bubble {
   pointer-events: auto;
 }
-.bubble[hidden],
-.toy:has(.invitation) > button,
-.toy:has(a.bubble:not([hidden])) > output {
+.bubble[hidden] {
   display: none;
 }
 .bubble {
@@ -186,6 +184,9 @@ section:not(:last-child)::after {
   width: 22px;
   height: 14px;
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.inline {
+  margin-top: 16px;
 }
 .inline .bubble {
   min-height: 44px;

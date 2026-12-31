@@ -3,7 +3,7 @@ import { createInvitations } from './invitations';
 import type { JellyActor } from './jellyActor';
 
 /**
- * Lets visitors play: with the chapter's button, or by clicking the jelly itself.
+ * Lets visitors play: with the chapter's button or speech bubble, or by clicking the jelly itself.
  * The jelly is asked for each time, because it can arrive after the page.
  * Call `placeInvitations` whenever the page has been measured.
  */
@@ -12,12 +12,13 @@ export function setUpToys(views: ChapterView[], getJelly: () => JellyActor | nul
   const invitations = createInvitations(views, play);
 
   function play(view: ChapterView) {
-    const { toy } = view.chapter;
-    if (!toy || !view.toyScore) return;
+    const { toy, invitation } = view.chapter;
+    const move = toy?.move ?? invitation?.move;
+    if (!move) return;
     const times = (timesPlayed.get(view) ?? 0) + 1;
     timesPlayed.set(view, times);
-    view.toyScore.textContent = toy.score(times);
-    getJelly()?.move(toy.move);
+    if (toy) view.toyScore!.textContent = toy.score(times);
+    getJelly()?.move(move);
     invitations.played(view, times);
   }
 

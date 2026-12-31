@@ -29,6 +29,7 @@ let toys: ReturnType<typeof setUpToys> | null = null;
 function layout() {
   measurePage(views);
   toys?.placeInvitations();
+  measurePage(views); // a bubble can make the text taller
   jelly?.repaint();
   ScrollTrigger.refresh();
 }

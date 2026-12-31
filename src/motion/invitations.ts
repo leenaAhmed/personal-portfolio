@@ -7,7 +7,7 @@ import { restingPose } from './jellyActor';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const cheers = ['Nice! Two more', 'One more!'];
+const cheers = ['Two more!', 'One more!'];
 const playsToWin = cheers.length + 1;
 const widestBubble = 330; // keeps it on the page
 
@@ -25,8 +25,9 @@ function createInvitation(view: ChapterView, onAccept: () => void) {
     { className: 'bubble', href: invitation.href, target: '_blank', rel: 'noopener', hidden: true },
     invitation.prize,
   );
-  const holder = element('div', {}, ask, prize);
+  const holder = element('div', { ariaLive: 'polite' }, ask, prize);
   view.copyLayer.prepend(holder);
+  const title = view.copy.querySelector('.title')!;
   ask.addEventListener('click', onAccept);
 
   gsap.from(holder, {
@@ -49,7 +50,7 @@ function createInvitation(view: ChapterView, onAccept: () => void) {
     );
 
   return {
-    /** Beside the jelly, or under the word on phones. Short phones get it in place of the button. */
+    /** Beside the jelly, or under the word on phones. Short phones get it under the title. */
     place() {
       const { x, y, radius } = restingPose(view);
       const underWord = view.wordMiddle + view.wordSize * 0.45 + 18;
@@ -57,7 +58,8 @@ function createInvitation(view: ChapterView, onAccept: () => void) {
       const spot = !isNarrow() ? 'beside' : hasRoomUnderWord ? 'below' : 'inline';
 
       holder.className = `invitation ${spot}`;
-      (spot === 'inline' ? view.toy! : view.copyLayer).prepend(holder);
+      if (spot === 'inline') title.after(holder);
+      else view.copyLayer.prepend(holder);
       if (spot === 'below') holder.style.top = `${underWord}px`;
       if (spot === 'beside') {
         const tipAt = Math.max(x - radius * 0.86, widestBubble);
@@ -68,7 +70,7 @@ function createInvitation(view: ChapterView, onAccept: () => void) {
 
     played(times: number) {
       if (times < playsToWin) {
-        ask.textContent = cheers[times - 1];
+        ask.textContent = `${invitation.score(times)}. ${cheers[times - 1]}`;
         pop(ask);
       } else if (times === playsToWin) {
         const hadFocus = document.activeElement === ask;

@@ -22,9 +22,11 @@ export interface Toy {
   score: (times: number) => string;
 }
 
-/** The jelly invites visitors to play, then sends them to the real app. */
+/** The same, but the jelly asks for it in a speech bubble, and then sends visitors to the real app. */
 export interface Invitation {
+  move: MoveName;
   ask: string;
+  score: (times: number) => string;
   prize: string;
   /** A place where people can try the app without an account. */
   href: string;
@@ -45,8 +47,8 @@ export interface Chapter {
   /** The header link to underline here, when the chapter has none of its own. */
   partOf?: string;
   title: string;
+  /** Give a chapter a toy or an invitation, not both. */
   toy?: Toy;
-  /** Needs a toy. */
   invitation?: Invitation;
   text?: string;
   tags?: string[];
@@ -137,16 +139,10 @@ export const chapters: Chapter[] = [
     restAt: [0.6, 0.41],
     mood: 'night',
     title: 'After hours, it started lifting.',
-    toy: {
-      move: 'lift',
-      label: 'Do a rep',
-      score: (times) => {
-        if (times === 1) return '1 rep';
-        return times < 12 ? `${times} reps` : `${times} reps. Set done!`;
-      },
-    },
     invitation: {
+      move: 'lift',
       ask: 'Wanna lift? Click me!',
+      score: (times) => (times === 1 ? '1 rep' : `${times} reps`),
       prize: 'Strong! Now try the real app',
       href: 'https://vertea-pink.vercel.app/login',
     },
@@ -165,13 +161,10 @@ export const chapters: Chapter[] = [
     restAt: [0.42, 0.39],
     mood: 'evening',
     title: 'Then it grew, little by little.',
-    toy: {
-      move: 'grow',
-      label: 'Water it',
-      score: (times) => (times < 7 ? `Day ${times}` : `Day ${times}. Siblings, beware.`),
-    },
     invitation: {
+      move: 'grow',
       ask: 'So thirsty! Water me?',
+      score: (times) => `Day ${times}`,
       prize: 'I grew! Now try the real app',
       href: 'https://getlittle.vercel.app/?demo',
     },
@@ -191,16 +184,10 @@ export const chapters: Chapter[] = [
     restAt: [0.6, 0.41],
     mood: 'morning',
     title: 'Then it got tangled up in yarn.',
-    toy: {
-      move: 'stitch',
-      label: 'Make a stitch',
-      score: (times) => {
-        if (times === 1) return '1 stitch';
-        return times < 10 ? `${times} stitches` : `${times} stitches. Row done!`;
-      },
-    },
     invitation: {
+      move: 'stitch',
       ask: 'Wanna try a stitch?',
+      score: (times) => (times === 1 ? '1 stitch' : `${times} stitches`),
       prize: 'Lovely! Now pick a real pattern',
       href: 'https://ghorza-crochet.vercel.app/en',
     },
