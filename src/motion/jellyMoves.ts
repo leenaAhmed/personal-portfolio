@@ -6,6 +6,8 @@ export const createMoveState = () => ({
   lift: 0,
   spin: 0,
   growth: 1,
+  /** A flight across the screen: 1 is gone past the top right, -1 is still below the bottom left. */
+  dash: 0,
   /** A shape it tries on for a moment: 0 is its own shape, 1 is fully the other one. */
   disguise: 0,
   disguiseShape: 'blob' as ShapeName,
@@ -49,6 +51,19 @@ export function createMoves(state: ReturnType<typeof createMoveState>) {
         .to(state, { spin: 0, lift: 0, duration: 1.2, ease: 'elastic.out(1, 0.4)' }, '+=0.25');
     },
 
+    /** Pull back, fly off the screen, and come back from the other side. */
+    shoot() {
+      gsap
+        .timeline({ defaults: { overwrite: 'auto' } })
+        .to(state, { dash: -0.07, duration: 0.35, ease: 'power2.out' })
+        .to(state, { dash: 1, duration: 0.4, ease: 'power3.in' })
+        .fromTo(
+          state,
+          { dash: -1 },
+          { dash: 0, duration: 0.8, ease: 'back.out(1.1)', immediateRender: false },
+        );
+    },
+
     /** Try on another shape, then go back. */
     disguise() {
       state.disguiseShape = shapeNames.filter((name) => name !== 'cube')[nextDisguise];
@@ -61,7 +76,15 @@ export function createMoves(state: ReturnType<typeof createMoveState>) {
   };
 
   function reset() {
-    gsap.to(state, { lift: 0, spin: 0, growth: 1, disguise: 0, duration: 0.25, overwrite: true });
+    gsap.to(state, {
+      lift: 0,
+      spin: 0,
+      growth: 1,
+      dash: 0,
+      disguise: 0,
+      duration: 0.25,
+      overwrite: true,
+    });
   }
 
   return { moves, reset };

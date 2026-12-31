@@ -8,6 +8,7 @@ export const shapeNames = [
   'cube',
   'sprout',
   'cup',
+  'arrow',
 ] as const;
 
 export type ShapeName = (typeof shapeNames)[number];

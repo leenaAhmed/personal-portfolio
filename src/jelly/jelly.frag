@@ -116,6 +116,16 @@ float cup(vec3 p) {
   return smoothUnion(mug, handle, .1);
 }
 
+float arrow(vec3 p) {
+  p.xy *= rotate(-.42);
+  float shaft = length(vec3(p.x - clamp(p.x, -.8, .6), p.yz)) - .11;
+  float tip = max(.42 - p.x, abs(p.y) * .84 + (p.x - 1.) * .54) - .06;
+  float side = abs(p.y);
+  float feathers = max((abs(p.x + .72 + side * .8) - .2) * .78, side - .34) - .05;
+  float d = smoothUnion(shaft, thicken(tip, p.z, .24, .1), .1);
+  return smoothUnion(d, thicken(feathers, p.z, .16, .08), .1);
+}
+
 float shape(int number, vec3 p) {
   if (number == 0) return blob(p);
   if (number == 1) return donut(p);
@@ -124,7 +134,8 @@ float shape(int number, vec3 p) {
   if (number == 4) return dumbbell(p);
   if (number == 5) return cube(p);
   if (number == 6) return sprout(p);
-  return cup(p);
+  if (number == 7) return cup(p);
+  return arrow(p);
 }
 
 // Distance from p to the surface: negative inside the jelly.

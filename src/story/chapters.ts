@@ -34,6 +34,8 @@ export interface Chapter {
   /** Where the jelly rests on wide screens: [0, 0] is top left, [1, 1] is bottom right. */
   restAt?: [x: number, y: number];
   mood: MoodName;
+  /** The header link to underline here, when the chapter has none of its own. */
+  partOf?: string;
   title: string;
   toy?: Toy;
   text?: string;
@@ -139,6 +141,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'little',
+    partOf: '#projects',
     word: 'Little',
     shape: 'sprout',
     restAt: [0.42, 0.39],
@@ -158,6 +161,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'play',
+    partOf: '#projects',
     word: 'PLAY',
     shape: 'star',
     restAt: [0.6, 0.41],
@@ -172,7 +176,27 @@ export const chapters: Chapter[] = [
     tags: ['WebGL', 'GLSL', 'GSAP', 'Canvas'],
   },
   {
+    id: 'hobbies',
+    partOf: '#about',
+    word: 'AIM',
+    shape: 'arrow',
+    restAt: [0.55, 0.4],
+    mood: 'evening',
+    title: 'Other days, it goes wherever it likes.',
+    toy: {
+      move: 'shoot',
+      label: 'Take a shot',
+      score: (times) => {
+        const points = [7, 9, 10, 8, 10][(times - 1) % 5];
+        return points === 10 ? '10. Bullseye!' : `${points} points`;
+      },
+    },
+    text: 'I used to do archery, with a real bow and arrow. I also travel, read, crochet and keep a journal. Mostly, I like discovering things.',
+    tags: ['Archery', 'Travel', 'Books', 'Crochet', 'Journaling'],
+  },
+  {
     id: 'java',
+    partOf: '#about',
     word: 'JAVA',
     shape: 'cup',
     restAt: [0.42, 0.41],

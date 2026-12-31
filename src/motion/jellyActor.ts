@@ -19,6 +19,7 @@ const flightEase = gsap.parseEase('power2.inOut');
 const jumpHeight = 0.12; // share of the screen height
 const hopHeight = 0.24; // share of the jelly's radius
 const dropletRadius = 0.17;
+const dashPath = { x: 1, y: 0.45 }; // in page widths, along the arrow
 const liftHeight = 0.32; // share of the jelly's radius
 
 interface Pose {
@@ -178,12 +179,14 @@ export function createJellyActor(renderer: JellyRenderer, views: ChapterView[]) 
       return isTall ? { ...pose, y: pose.y + Math.min(0, scroll.contentTops[i]) } : pose;
     });
     const pose: Pose = interpolate(start, end, flight);
-    const { x, radius } = pose;
+    const { radius } = pose;
+    const x = pose.x + played.dash * page.width * dashPath.x;
     const y =
       pose.y -
       midAir * page.height * jumpHeight -
       body.hop * radius * hopHeight -
-      played.lift * radius * liftHeight;
+      played.lift * radius * liftHeight -
+      played.dash * page.width * dashPath.y;
     currentPose = { x, y, radius };
 
     noticeLanding({ x, y, radius });

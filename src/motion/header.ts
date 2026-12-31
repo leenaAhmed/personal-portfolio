@@ -12,12 +12,11 @@ export function createHeader(views: ChapterView[]) {
     if (current === shown || current < 0) return;
     shown = current;
 
-    const { mood } = views[current];
+    const { mood, chapter } = views[current];
     header.style.color = mood.ink;
     themeColor.content = mood.ground;
 
-    const passed = views.slice(0, current + 1).map((view) => `#${view.chapter.id}`);
-    const here = links.findLast((link) => passed.includes(link.hash));
-    links.forEach((link) => link.toggleAttribute('aria-current', link === here));
+    const here = chapter.partOf ?? `#${chapter.id}`;
+    links.forEach((link) => link.toggleAttribute('aria-current', link.hash === here));
   };
 }
