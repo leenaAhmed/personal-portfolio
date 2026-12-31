@@ -14,8 +14,8 @@ body {
   --gutter: max(4vw, 20px);
   margin: 0;
   overflow-x: clip;
-  background: #ff5c8f;
-  color: #3a0823;
+  background: #f8d3cb;
+  color: #4f1829;
   font:
     500 18px/1.5 'Figtree Variable',
     system-ui,

@@ -40,7 +40,7 @@ nav a[aria-current] {
   z-index: 4;
   padding: 12px 18px;
   border-radius: 12px;
-  background: #fff1e6;
+  background: #fff3dc;
 }
 .skip:focus {
   top: 16px;
