@@ -107,7 +107,7 @@ section:not(:last-child)::after {
 .toy[hidden] {
   display: none;
 }
-.toy button {
+.toy > button {
   min-height: 44px;
   padding: 0 20px;
   border: 2px solid currentColor;
@@ -118,12 +118,80 @@ section:not(:last-child)::after {
   cursor: pointer;
   touch-action: manipulation;
 }
-.toy button:hover {
+.toy > button:hover {
   background: var(--ink);
   color: var(--ground);
 }
-.toy button:active {
+.toy > button:active {
   transform: scale(0.95);
+}
+
+/* The jelly's speech bubble. It grows out of its tail. */
+.invitation {
+  transform-origin: 0 50%;
+}
+.beside {
+  position: absolute;
+  transform-origin: 100% 100%;
+  pointer-events: auto;
+}
+.below {
+  position: absolute;
+  inset-inline: 0;
+  display: grid;
+  justify-items: center;
+  transform-origin: 50% 0;
+}
+.below .bubble {
+  pointer-events: auto;
+}
+.bubble[hidden],
+.toy:has(.invitation) > button,
+.toy:has(a.bubble:not([hidden])) > output {
+  display: none;
+}
+.bubble {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 25px;
+  background: var(--ink);
+  color: var(--ground);
+  font: inherit;
+  font-weight: 800;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.beside .bubble::after,
+.below .bubble::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  bottom: -9px;
+  width: 26px;
+  height: 24px;
+  background: inherit;
+  clip-path: polygon(0 20%, 80% 0, 100% 100%);
+}
+.below .bubble::after {
+  top: -10px;
+  right: auto;
+  bottom: auto;
+  left: calc(50% - 11px);
+  width: 22px;
+  height: 14px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.inline .bubble {
+  min-height: 44px;
+}
+.bubble:hover {
+  box-shadow: 0 0 0 4px var(--word);
 }
 
 .details {

@@ -29,7 +29,13 @@ interface Pose {
 }
 
 /** Where the jelly rests in a chapter. */
-function restingPose({ chapter, letters, letterLefts, wordSize, wordMiddle }: ChapterView): Pose {
+export function restingPose({
+  chapter,
+  letters,
+  letterLefts,
+  wordSize,
+  wordMiddle,
+}: ChapterView): Pose {
   if (chapter.dotOver !== undefined) {
     const letter = letters[chapter.dotOver];
     const letterTop = wordMiddle - wordSize * 0.2;

@@ -22,6 +22,14 @@ export interface Toy {
   score: (times: number) => string;
 }
 
+/** The jelly invites visitors to play, then sends them to the real app. */
+export interface Invitation {
+  ask: string;
+  prize: string;
+  /** A place where people can try the app without an account. */
+  href: string;
+}
+
 export interface Chapter {
   id: string;
   /** The giant word behind the jelly. Short words look best. */
@@ -38,6 +46,8 @@ export interface Chapter {
   partOf?: string;
   title: string;
   toy?: Toy;
+  /** Needs a toy. */
+  invitation?: Invitation;
   text?: string;
   tags?: string[];
   jobs?: Job[];
@@ -135,6 +145,11 @@ export const chapters: Chapter[] = [
         return times < 12 ? `${times} reps` : `${times} reps. Set done!`;
       },
     },
+    invitation: {
+      ask: 'Wanna lift? Click me!',
+      prize: 'Strong! Now try the real app',
+      href: 'https://vertea-pink.vercel.app/login',
+    },
     text: 'I go to the gym and wanted to see my progress, so I built Vertéa. It remembers my last set, shows me 1,324 animated exercises, and logs every set from my phone.',
     tags: ['React', 'TypeScript', 'Express', 'SQLite'],
     links: [
@@ -154,6 +169,11 @@ export const chapters: Chapter[] = [
       move: 'grow',
       label: 'Water it',
       score: (times) => (times < 7 ? `Day ${times}` : `Day ${times}. Siblings, beware.`),
+    },
+    invitation: {
+      ask: 'So thirsty! Water me?',
+      prize: 'I grew! Now try the real app',
+      href: 'https://getlittle.vercel.app/?demo',
     },
     text: 'I wanted one place for my habits, and a way to challenge my siblings over them. So Little has weekly challenges between friends, and reminders in Egyptian Arabic. It works offline too.',
     tags: ['React', 'TypeScript', 'Supabase', 'PWA'],
@@ -178,6 +198,11 @@ export const chapters: Chapter[] = [
         if (times === 1) return '1 stitch';
         return times < 10 ? `${times} stitches` : `${times} stitches. Row done!`;
       },
+    },
+    invitation: {
+      ask: 'Wanna try a stitch?',
+      prize: 'Lovely! Now pick a real pattern',
+      href: 'https://ghorza-crochet.vercel.app/en',
     },
     text: 'I love to crochet, so I built Ghorza, Arabic for “stitch”. Swipe through ideas, or let it choose by your yarn and your time. It teaches beginners from zero and counts your rows, in Arabic or English.',
     tags: ['Next.js', 'React', 'TypeScript', 'RTL'],

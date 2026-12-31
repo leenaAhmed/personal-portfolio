@@ -24,9 +24,11 @@ const views = renderPage(chapters);
 const updateHeader = createHeader(views);
 const canvas = document.querySelector<HTMLCanvasElement>('#jelly-canvas')!;
 let jelly: JellyActor | null = null;
+let toys: ReturnType<typeof setUpToys> | null = null;
 
 function layout() {
   measurePage(views);
+  toys?.placeInvitations();
   jelly?.repaint();
   ScrollTrigger.refresh();
 }
@@ -70,7 +72,7 @@ async function start() {
     document.fonts.load('18px "Figtree Variable"'),
   ]);
   if (!prefersCalm) {
-    setUpToys(views, () => jelly);
+    toys = setUpToys(views, () => jelly);
     showJobsOneByOne(views, () => jelly?.move('spin'));
   }
   layout();
