@@ -20,8 +20,8 @@ export function paintChapter(view: ChapterView) {
   const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } =
     context.measureText('H');
   const baseline = view.wordMiddle + (ascent - descent) / 2;
-  for (const letter of view.letters) {
-    context.fillText(letter.textContent!, letter.offsetLeft, baseline);
-  }
+  view.letters.forEach((letter, i) => {
+    context.fillText(letter.textContent!, view.letterLefts[i], baseline);
+  });
   return canvas;
 }

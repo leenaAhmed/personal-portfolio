@@ -29,13 +29,14 @@ interface Pose {
 }
 
 /** Where the jelly rests in a chapter. */
-function restingPose({ chapter, letters, wordSize, wordMiddle }: ChapterView): Pose {
+function restingPose({ chapter, letters, letterLefts, wordSize, wordMiddle }: ChapterView): Pose {
   if (chapter.dotOver !== undefined) {
     const letter = letters[chapter.dotOver];
     const letterTop = wordMiddle - wordSize * 0.2;
     const roomAbove = (letterTop - 24) / 1.85;
     const radius = Math.min(Math.max(wordSize * 0.27, page.width * 0.17), roomAbove);
-    return { x: letter.offsetLeft + letter.offsetWidth / 2, y: letterTop - radius * 0.76, radius };
+    const x = letterLefts[chapter.dotOver] + letter.offsetWidth / 2;
+    return { x, y: letterTop - radius * 0.76, radius };
   }
 
   const radius = Math.min(page.width * 0.34, page.height * 0.29);

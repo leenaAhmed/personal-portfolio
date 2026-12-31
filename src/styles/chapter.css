@@ -34,6 +34,7 @@ section:not(:last-child)::after {
   padding-top: max(17vh, 120px);
 }
 .word {
+  position: relative;
   margin: 0;
   color: var(--word);
   font:

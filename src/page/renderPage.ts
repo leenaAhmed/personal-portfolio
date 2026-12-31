@@ -23,6 +23,8 @@ export interface ChapterView {
   toyScore?: HTMLElement;
   drip?: SVGSVGElement;
   wordSize: number;
+  /** Left edge of each letter on the page. */
+  letterLefts: number[];
   wordMiddle: number;
   height: number;
 }
@@ -110,7 +112,7 @@ function renderChapter(chapter: Chapter, previous?: Chapter): ChapterView {
   section.style.setProperty('--word', mood.word);
   section.style.setProperty('--ink', mood.ink);
 
-  const sizes = { wordSize: 0, wordMiddle: 0, height: 0 };
+  const sizes = { wordSize: 0, letterLefts: [], wordMiddle: 0, height: 0 };
   return {
     chapter,
     mood,

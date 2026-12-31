@@ -14,8 +14,8 @@ export function squashLetters(letters: Element | Element[], stagger: gsap.Stagge
 
 /** When the jelly lands, the bump travels out from the letter it landed on. */
 export function bumpWord(view: ChapterView, landedAtX: number) {
-  const distances = view.letters.map((letter) =>
-    Math.abs(letter.offsetLeft + letter.offsetWidth / 2 - landedAtX),
+  const distances = view.letters.map((letter, i) =>
+    Math.abs(view.letterLefts[i] + letter.offsetWidth / 2 - landedAtX),
   );
   const from = distances.indexOf(Math.min(...distances));
   squashLetters(view.letters, { each: 0.05, from });

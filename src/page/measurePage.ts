@@ -34,8 +34,11 @@ export function measurePage(views: ChapterView[]) {
     view.wordLayer.style.height = `${view.height}px`;
     view.wordLayer.style.paddingBottom = `${view.copy.offsetHeight}px`;
 
+    // Letters are measured from their word, because the word may be moving.
     const letter = view.letters[0];
-    view.wordMiddle = letter.offsetTop + letter.offsetHeight / 2;
+    const word = letter.parentElement!;
+    view.letterLefts = view.letters.map(({ offsetLeft }) => word.offsetLeft + offsetLeft);
+    view.wordMiddle = word.offsetTop + letter.offsetTop + letter.offsetHeight / 2;
     view.drip?.firstElementChild!.setAttribute('d', dripPath(waves));
   }
 }
